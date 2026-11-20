@@ -3,6 +3,7 @@
 import type { PatientProfile } from "../types/clinical";
 import { isValidSex } from "../lib/extraction";
 import { isValidCpf } from "../lib/cpf";
+import { titleCaseName } from "../lib/nameCase";
 import { crmPhone } from "../lib/crmPayload";
 import { ageFromBirthDate, maskBirthDate } from "../lib/birthDate";
 import { SectionLabel } from "./ui/SectionLabel";
@@ -59,7 +60,7 @@ export function PatientSnapshot({ profile, onProfileChange }: PatientSnapshotPro
             className={inputClass}
             placeholder="Ex: João Silva"
             value={profile.name}
-            onChange={(e) => onProfileChange({ ...profile, name: e.target.value })}
+            onChange={(e) => onProfileChange({ ...profile, name: titleCaseName(e.target.value) })}
           />
         </div>
         <div className="grid grid-cols-2 gap-3 compact:gap-2">
