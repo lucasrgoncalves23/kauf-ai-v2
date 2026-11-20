@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect, useRef } from "react";
+import { titleCaseName } from "../lib/nameCase";
 import {
   User,
   ChevronDown,
@@ -448,7 +449,7 @@ export function PatientSwitcher({
                         type="text"
                         placeholder="Nome da pasta..."
                         value={newFolderName}
-                        onChange={(e) => setNewFolderName(e.target.value)}
+                        onChange={(e) => setNewFolderName(titleCaseName(e.target.value))}
                         onKeyDown={(e) => e.key === "Escape" && setShowNewFolderInput(false)}
                         autoFocus
                         className="flex-1 text-xs px-2 py-1 rounded border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 outline-none focus:ring-1 focus:ring-brand-400 dark:text-white"
@@ -744,7 +745,7 @@ function PatientRow({
               <input
                 type="text"
                 value={editingName}
-                onChange={(e) => onEditingNameChange(e.target.value)}
+                onChange={(e) => onEditingNameChange(titleCaseName(e.target.value))}
                 onBlur={onSaveRename}
                 onKeyDown={(e) => e.key === "Escape" && onCancelRename()}
                 autoFocus
