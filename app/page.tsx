@@ -396,7 +396,10 @@ export default function Home() {
     const nomeTrimmed = nomeMatch?.[1]?.trim();
     setPatientProfile(prev => ({
       ...prev,
-      name: nomeTrimmed || prev.name,
+      // Pre-fill only: the anamnese "Nome:" line mirrors the Paciente column
+      // (AnamneseForm writes it from profile.name), so letting it overwrite a
+      // non-empty name made the two ping-pong while typing (flicker / max update depth).
+      name: prev.name || nomeTrimmed || "",
       age: demographics.age?.value?.toString() || prev.age,
       // One-time convenience pre-fill only — once set (manually or by a prior
       // extraction), never silently overwritten by a stray regex match
