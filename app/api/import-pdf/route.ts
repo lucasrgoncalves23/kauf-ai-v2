@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 import { logger } from "@/app/lib/logger";
+import { friendlyAiError } from "@/app/lib/anthropic";
 import { verifyClinicPin } from "@/app/lib/auth";
 import { MAX_EXAM_BYTES, extractExamText } from "@/app/lib/examText";
 
@@ -47,14 +48,14 @@ export async function POST(req: Request) {
   } catch (error) {
     if (error instanceof Anthropic.APIError) {
       return NextResponse.json(
-        { error: `IA indisponível (${error.status}): ${error.message}` },
+        { error: friendlyAiError(error) },
         { status: 502 }
       );
     }
     const message = error instanceof Error ? error.message : String(error);
     logger.error("Critical import error", { error: message });
     return NextResponse.json(
-      { error: "Critical Server Error: " + message },
+      { error: "Não foi possível ler este arquivo. Verifique se o PDF ou a imagem abre normalmente e tente de novo; se repetir, avise o suporte técnico." },
       { status: 500 }
     );
   }

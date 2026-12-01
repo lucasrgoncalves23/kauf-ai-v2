@@ -8,7 +8,7 @@
 
 import pdf from "pdf-parse";
 import { logger } from "./logger";
-import { getAnthropicClient, MODEL, messageText } from "./anthropic";
+import { getAnthropicClient, MODEL, NO_THINKING, messageText } from "./anthropic";
 
 export const MAX_EXAM_BYTES = 4 * 1024 * 1024;
 
@@ -48,6 +48,7 @@ export async function extractExamText(buffer: Buffer, mime: string): Promise<Exa
     const message = await client.messages.create({
       model: MODEL,
       max_tokens: 4096,
+      ...NO_THINKING,
       messages: [
         {
           role: "user",
@@ -73,6 +74,7 @@ export async function extractExamText(buffer: Buffer, mime: string): Promise<Exa
     const message = await client.messages.create({
       model: MODEL,
       max_tokens: 2000,
+      ...NO_THINKING,
       messages: [
         {
           role: "user",
