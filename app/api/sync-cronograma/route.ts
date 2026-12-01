@@ -2,7 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { buildCronogramaSyncPrompt } from "@/app/lib/prompts";
 import { CRONOGRAMA_HEADING } from "@/app/lib/cronogramaSync";
 import { verifyClinicPin } from "@/app/lib/auth";
-import { getAnthropicClient, MODEL, cachedSystem, messageText } from "@/app/lib/anthropic";
+import { friendlyAiError, getAnthropicClient, MODEL, NO_THINKING, cachedSystem, messageText } from "@/app/lib/anthropic";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -39,7 +39,7 @@ export async function POST(req: Request) {
       {
         model: MODEL,
         max_tokens: 4096,
-        temperature: 0.3,
+        ...NO_THINKING,
         system: cachedSystem(system),
         messages: [{ role: "user", content: user }],
       },
@@ -57,12 +57,9 @@ export async function POST(req: Request) {
 
     return Response.json({ text });
   } catch (err: any) {
-    if (err instanceof Anthropic.APIError) {
-      return Response.json(
-        { error: `IA indisponível (${err.status}): ${err.message}` },
-        { status: 502 }
-      );
-    }
-    return Response.json({ error: err.message }, { status: 500 });
+    return Response.json(
+      { error: friendlyAiError(err) },
+      { status: err instanceof Anthropic.APIError ? 502 : 500 }
+    );
   }
 }

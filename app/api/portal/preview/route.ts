@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse } from "next/server";
 import { verifyClinicPin } from "@/app/lib/auth";
-import { cachedSystem, getAnthropicClient, MODEL } from "@/app/lib/anthropic";
+import { cachedSystem, friendlyAiError, getAnthropicClient, MODEL, NO_THINKING } from "@/app/lib/anthropic";
 import { buildPortalContentPrompt } from "@/app/lib/prompts";
 import { logger } from "@/app/lib/logger";
 import { parsePortalContent, portalContentJsonSchema } from "@/app/lib/portal/schema";
@@ -50,7 +50,7 @@ export async function POST(req: Request) {
       {
         model: MODEL,
         max_tokens: 8192,
-        temperature: 0.3,
+        ...NO_THINKING,
         system: cachedSystem(system),
         tools: [
           {
@@ -59,8 +59,8 @@ export async function POST(req: Request) {
             input_schema: portalContentJsonSchema() as Anthropic.Tool["input_schema"],
           },
         ],
-        tool_choice: { type: "tool", name: TOOL_NAME, disable_parallel_tool_use: true },
-        messages: [{ role: "user", content: user }],
+        tool_choice: { type: "auto", disable_parallel_tool_use: true },
+        messages: [{ role: "user", content: `${user}\n\nResponda chamando a ferramenta ${TOOL_NAME}.` }],
       },
       { signal: req.signal }
     );
@@ -96,7 +96,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: err.message }, { status: err.status });
     }
     if (err instanceof Anthropic.APIError) {
-      return NextResponse.json({ error: `IA indisponível (${err.status}): ${err.message}` }, { status: 502 });
+      return NextResponse.json({ error: friendlyAiError(err) }, { status: 502 });
     }
     if (err instanceof Error && err.name === "AbortError") {
       return NextResponse.json({ error: "Geração cancelada." }, { status: 499 });

@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { processStream } from "../utils/stream";
+import { processStream, friendlyClientError } from "../utils/stream";
 import { condenseInputs } from "../lib/condense";
 import { getPinHeaders } from "../lib/api-client";
 import { logGeneration } from "../lib/audit";
@@ -174,7 +174,7 @@ export function useGenerationWorkflow({
         setToast({ message: "Análise interrompida", type: "info" });
       } else {
         logger.error("Generation failed", { error: err.message });
-        setToast({ message: "Erro: " + err.message, type: "error" });
+        setToast({ message: friendlyClientError(err), type: "error" });
       }
     } finally {
       setIsRunningAnalise(false);
@@ -259,7 +259,7 @@ export function useGenerationWorkflow({
         setToast({ message: "Conduta interrompida", type: "info" });
       } else {
         logger.error("Generation failed", { error: err.message });
-        setToast({ message: "Erro: " + err.message, type: "error" });
+        setToast({ message: friendlyClientError(err), type: "error" });
       }
     } finally {
       setIsRunningConduta(false);
@@ -341,7 +341,7 @@ export function useGenerationWorkflow({
         setToast({ message: "Receita interrompida", type: "info" });
       } else {
         logger.error("Generation failed", { error: err.message });
-        setToast({ message: "Erro: " + err.message, type: "error" });
+        setToast({ message: friendlyClientError(err), type: "error" });
       }
     } finally {
       setIsRunningReceita(false);

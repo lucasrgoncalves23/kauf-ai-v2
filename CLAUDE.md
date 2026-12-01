@@ -17,7 +17,7 @@
 | Framework   | Next.js 16.1 (App Router)                          |
 | UI          | React 19, TypeScript                               |
 | Styling     | Tailwind CSS v4, PostCSS                           |
-| AI          | `@anthropic-ai/sdk`, model `claude-sonnet-4-5-20250929` |
+| AI          | `@anthropic-ai/sdk`, model `claude-sonnet-5-5` (Haiku `claude-haiku-5-5` for condense) |
 | Database    | Neon serverless Postgres (`@neondatabase/serverless`) |
 | PDF (server)| `pdf-parse` (text extraction, Vision fallback)     |
 | PDF (client)| `pdfjs-dist` (large-file text extraction + page OCR) |
@@ -49,7 +49,8 @@ All API routes require the `X-Clinic-Pin` header, verified server-side by [auth.
 - [prompts.ts](app/lib/prompts.ts) — the generation builders (analise, conduta, receita) return a single user-message string: the June 2026 production prompts, restored verbatim at the clinic's request (plus the approved 30-day diet/training additions in the conduta). Do NOT restructure them into system/user or "improve" their wording without the doctor's sign-off — output quality regressed the last time this was done. The chat and portal builders still return `{ system, user }` for prompt caching.
 - Streaming routes (`generate-analise`, `generate-conduta`, `generate-prescription`) use `client.messages.stream(..., { signal: req.signal })` so client aborts cancel the upstream call, with `max_tokens: 8192`, `temperature: 0.3`, no system block, no thinking — the June production configuration. AI routes set `maxDuration = 300` (clamped to 60s on the free Vercel plan).
 - Client-side, [stream.ts](app/utils/stream.ts) `processStream()` accumulates chunks and **throws** if the server emitted an error event (truncation/refusal) — hooks surface it as a toast while keeping partial text visible. It also handles optional `{"thinking"}` preview chunks; Sonnet 4.5 never emits them, so the preview UI simply stays hidden.
-- Model migration warning: `claude-sonnet-5` was tried in July 2026 and rolled back — its always-on adaptive thinking consumed the token budget/time limit on large inputs (silent empty outputs) and it rejects `temperature`. Do not re-upgrade the model without testing against a 60+ page exam input on the production Vercel plan.
+- Model: Sonnet 4.5 was discontinued, so on 2026-12-01 the app moved to `claude-sonnet-5-5` / `claude-haiku-5-5`. Sonnet 5.5 rejects `temperature`, forced `tool_choice` and `thinking: disabled`, so all calls omit temperature, spread `NO_THINKING` (`thinking: {type: "between_tools"}`, in anthropic.ts) and the portal tools use `tool_choice: auto`. **Not yet tested on a 60+ page exam on production Vercel** — do that before relying on it.
+- Model migration history: `claude-sonnet-5` was tried in July 2026 and rolled back — its always-on adaptive thinking consumed the token budget/time limit on large inputs (silent empty outputs) and it rejects `temperature`. Do not re-upgrade the model without testing against a 60+ page exam input on the production Vercel plan.
 
 ### Phase System (Engine)
 

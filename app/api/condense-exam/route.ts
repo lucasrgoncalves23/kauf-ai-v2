@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { buildCondensePrompt } from "@/app/lib/prompts";
 import { verifyClinicPin } from "@/app/lib/auth";
-import { getAnthropicClient, EXTRACT_MODEL, cachedSystem, messageText } from "@/app/lib/anthropic";
+import { friendlyAiError, getAnthropicClient, EXTRACT_MODEL, cachedSystem, messageText } from "@/app/lib/anthropic";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -41,6 +41,7 @@ export async function POST(req: Request) {
       {
         model: EXTRACT_MODEL,
         max_tokens: 8192,
+        thinking: { type: "disabled" },
         system: cachedSystem(system),
         messages: [{ role: "user", content: user }],
       },
@@ -59,12 +60,9 @@ export async function POST(req: Request) {
 
     return Response.json({ text: condensed });
   } catch (err: any) {
-    if (err instanceof Anthropic.APIError) {
-      return Response.json(
-        { error: `IA indisponível (${err.status}): ${err.message}` },
-        { status: 502 }
-      );
-    }
-    return Response.json({ error: err.message }, { status: 500 });
+    return Response.json(
+      { error: friendlyAiError(err) },
+      { status: err instanceof Anthropic.APIError ? 502 : 500 }
+    );
   }
 }

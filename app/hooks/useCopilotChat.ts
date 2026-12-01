@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { logger } from "../lib/logger";
 import { getPinHeaders } from "../lib/api-client";
-import { processStream } from "../utils/stream";
+import { processStream, friendlyClientError } from "../utils/stream";
 import type {
   ChatEdit,
   ChatMessage,
@@ -241,7 +241,7 @@ export function useCopilotChat({
           patch({ content: visibleStreamText(raw) });
         });
       } catch (err) {
-        streamErr = err instanceof Error ? err.message : "Falha de conexão";
+        streamErr = friendlyClientError(err);
       }
 
       // Patient switched while the reply streamed — never edit the new
@@ -288,7 +288,7 @@ export function useCopilotChat({
       const partial = visibleStreamText(raw);
       patch({
         content: partial,
-        error: err instanceof Error ? err.message : "Falha de conexão",
+        error: friendlyClientError(err),
       });
     } finally {
       setStreamingId(null);

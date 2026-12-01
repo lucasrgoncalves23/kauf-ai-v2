@@ -88,7 +88,7 @@ export async function processStream(
   // was cut off mid-flight (function timeout, network drop) — never silently
   if (!sawDone && !streamError && !signal?.aborted) {
     streamError =
-      "Conexão interrompida — o texto pode estar INCOMPLETO. Gere novamente.";
+      "A conexão caiu ou o tempo limite foi atingido antes de a IA terminar. O texto na tela pode estar INCOMPLETO. Clique em gerar novamente; se repetir com exames muito grandes, envie menos conteúdo de uma vez.";
   }
 
   // Surface after draining so partial text stays visible in the editor
@@ -97,4 +97,20 @@ export async function processStream(
   }
 
   return fullText;
+}
+
+/**
+ * Message for errors thrown in the browser. Server messages are already
+ * plain Portuguese and pass through; raw browser errors ("Failed to fetch")
+ * are replaced by something a non-technical person can act on.
+ */
+export function friendlyClientError(err: unknown): string {
+  const msg = err instanceof Error ? err.message : "";
+  if (!msg || /failed to fetch|networkerror|load failed|network request failed|fetch/i.test(msg)) {
+    return "Sem conexão com o servidor. Verifique a internet e tente novamente; o que você digitou continua na tela.";
+  }
+  if (/^[\x00-\x7F]*$/.test(msg) && /\b(error|exception|undefined|null|status|unexpected|token|json)\b/i.test(msg)) {
+    return "Algo inesperado aconteceu. Tente novamente; se repetir, avise o suporte técnico.";
+  }
+  return msg;
 }

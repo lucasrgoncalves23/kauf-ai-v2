@@ -1,7 +1,7 @@
 import { buildAnalisePrompt } from "@/app/lib/prompts";
 import { verifyClinicPin } from "@/app/lib/auth";
 import { isValidSex } from "@/app/lib/extraction";
-import { getAnthropicClient, MODEL, streamToSSE } from "@/app/lib/anthropic";
+import { getAnthropicClient, friendlyAiError, MODEL, NO_THINKING, streamToSSE } from "@/app/lib/anthropic";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -29,7 +29,7 @@ export async function POST(req: Request) {
       {
         model: MODEL,
         max_tokens: 8192,
-        temperature: 0.3,
+        ...NO_THINKING,
         messages: [{ role: "user", content: buildAnalisePrompt(patient, patientSex) }],
       },
       { signal: req.signal }
@@ -37,6 +37,6 @@ export async function POST(req: Request) {
 
     return streamToSSE(stream);
   } catch (err: any) {
-    return Response.json({ error: err.message }, { status: 500 });
+    return Response.json({ error: friendlyAiError(err) }, { status: 500 });
   }
 }
